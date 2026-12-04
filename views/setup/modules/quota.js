@@ -204,7 +204,7 @@ export function mountQuota({dom: {$, badge, el}, store, api, setTimeout, clearTi
             const bHead = el("div", "quota-bucket-head");
             const titleWrap = el("div", "quota-bucket-title");
             const rawBucketName = bucket.name || bucket.id || t("额度窗口");
-            titleWrap.append(el("span", "", quotaBucketNameLabels[rawBucketName] || rawBucketName));
+            titleWrap.append(el("span", "", t(quotaBucketNameLabels[rawBucketName]) || rawBucketName));
             if (winLabel) titleWrap.append(el("span", "badge", winLabel));
             const pctEl = el("span", "quota-pct", frac.text);
             pctEl.dataset.level = frac.level;
@@ -271,7 +271,7 @@ export function mountQuota({dom: {$, badge, el}, store, api, setTimeout, clearTi
     } catch (error) {
       if (!current() || read.request <= quotaAccepted) return;
       if (error?.message === "quota schema") {
-        quotaRequestError = "额度缓存格式异常，请点击「刷新额度」重试。";
+        quotaRequestError = t("额度缓存格式异常，请点击「刷新额度」重试。");
         renderQuota();
         return;
       }
@@ -280,10 +280,10 @@ export function mountQuota({dom: {$, badge, el}, store, api, setTimeout, clearTi
       const parsed = parseBridgeError(error);
       if (isAuthDeniedError(error)) {
         quotaRequestError = parsed.code === "UNAUTHENTICATED"
-          ? "无权读取账号额度或登录已过期，请重新登录后重试。"
-          : "无权读取账号额度，请使用 AstrBot 管理员账号登录后重试。";
+          ? t("无权读取账号额度或登录已过期，请重新登录后重试。")
+          : t("无权读取账号额度，请使用 AstrBot 管理员账号登录后重试。");
       } else if (parsed.code === "CLOSED") {
-        quotaRequestError = "插件已停用，请确认插件已启用后重试。";
+        quotaRequestError = t("插件已停用，请确认插件已启用后重试。");
       } else if (parsed.code === "QUOTA_UNAVAILABLE") {
         quotaRequestError = t("额度服务暂不可用，请稍后再试。");
       } else if (parsed.code === "STORAGE_UNAVAILABLE") {
@@ -292,15 +292,15 @@ export function mountQuota({dom: {$, badge, el}, store, api, setTimeout, clearTi
         quotaRequestError = t("页面已过期，请刷新页面后重试。");
         recover(error);
       } else if (parsed.code === "LOGIN_BUSY") {
-        quotaRequestError = "官方登录正在进行中，请等待登录完成后再刷新额度。";
+        quotaRequestError = t("官方登录正在进行中，请等待登录完成后再刷新额度。");
       } else if (parsed.code === "BUSY") {
-        quotaRequestError = "其他操作正在进行中，请稍后再试。";
+        quotaRequestError = t("其他操作正在进行中，请稍后再试。");
       } else if (!parsed.code && parsed.status === 503) {
-        quotaRequestError = "插件当前已停用或服务不可用（503），请确认插件已启用后重试。";
+        quotaRequestError = t("插件当前已停用或服务不可用（503），请确认插件已启用后重试。");
       } else if (!parsed.code && parsed.status === 409) {
-        quotaRequestError = "官方登录正在进行中，请等待登录完成后再刷新额度。";
+        quotaRequestError = t("官方登录正在进行中，请等待登录完成后再刷新额度。");
       } else {
-        quotaRequestError = "暂时无法读取额度缓存，请点击「刷新额度」重试。";
+        quotaRequestError = t("暂时无法读取额度缓存，请点击「刷新额度」重试。");
       }
       renderQuota();
     } finally {
@@ -329,21 +329,21 @@ export function mountQuota({dom: {$, badge, el}, store, api, setTimeout, clearTi
     } catch (error) {
       if (!current() || post.request <= quotaAccepted) return;
       if (error?.message === "quota schema") {
-        quotaRequestError = "额度刷新返回格式异常，请稍后重试。";
+        quotaRequestError = t("额度刷新返回格式异常，请稍后重试。");
         return;
       }
       acceptQuota(null, post.request);
       quotaSnapshot = null;
       const parsed = parseBridgeError(error);
       if (isAuthDeniedError(error)) {
-        quotaRequestError = "无权刷新账号额度或登录已过期，请重新登录后重试。";
+        quotaRequestError = t("无权刷新账号额度或登录已过期，请重新登录后重试。");
       } else if (parsed.code === "CSRF_EXPIRED") {
-        quotaRequestError = "页面已过期，请刷新页面后再试。";
+        quotaRequestError = t("页面已过期，请刷新页面后再试。");
         recover(error);
       } else if (parsed.code === "LOGIN_BUSY") {
-        quotaRequestError = "官方登录正在进行中，请等待登录完成后再刷新额度。";
+        quotaRequestError = t("官方登录正在进行中，请等待登录完成后再刷新额度。");
       } else if (parsed.code === "BUSY") {
-        quotaRequestError = "其他操作正在进行中，请稍后再试。";
+        quotaRequestError = t("其他操作正在进行中，请稍后再试。");
       } else if (parsed.code === "CLOSED") {
         quotaRequestError = t("插件已停用，请启用插件后再刷新额度。");
       } else if (parsed.code === "QUOTA_UNAVAILABLE") {
@@ -353,9 +353,9 @@ export function mountQuota({dom: {$, badge, el}, store, api, setTimeout, clearTi
       } else if (parsed.code === "CONFIG" || parsed.code === "UNSUPPORTED") {
         quotaRequestError = t("当前操作不被允许，请刷新页面后重试。");
       } else if (!parsed.code && parsed.status === 409) {
-        quotaRequestError = "官方登录正在进行中，请等待登录完成后再刷新额度。";
+        quotaRequestError = t("官方登录正在进行中，请等待登录完成后再刷新额度。");
       } else if (!parsed.code && parsed.status === 503) {
-        quotaRequestError = "插件当前已停用（503），请启用插件后再刷新额度。";
+        quotaRequestError = t("插件当前已停用（503），请启用插件后再刷新额度。");
       } else {
         quotaRequestError = t("额度刷新请求失败，请稍后重试。");
       }

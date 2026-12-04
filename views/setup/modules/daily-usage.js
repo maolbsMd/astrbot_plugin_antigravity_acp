@@ -137,8 +137,8 @@ export function mountDailyUsage({Option, dom: {$, el}, store, api, recover}) {
     } else if (dailyData?.partial_data) {
       const affected = Array.isArray(dailyData.partial_days) ? dailyData.partial_days.length : 0;
       const msg = affected > 0
-        ? `所选区间有 ${affected} 天曾发生本地统计写入失败，当前展示数据可能不完整。`
-        : "所选区间曾发生本地统计写入失败，当前展示数据可能不完整。";
+        ? t("所选区间有 {0} 天曾发生本地统计写入失败，当前展示数据可能不完整。", [affected])
+        : t("所选区间曾发生本地统计写入失败，当前展示数据可能不完整。");
       alertEl.replaceChildren(el("span", "", msg));
       alertEl.hidden = false;
     } else {
@@ -233,7 +233,7 @@ export function mountDailyUsage({Option, dom: {$, el}, store, api, recover}) {
       kpiTodayTok.append(
         el("span", "kpi-label", t("今日 Token")),
         el("span", "kpi-value", t("无记录")),
-        el("span", "kpi-sub", "输入 — · 输出 —"),
+        el("span", "kpi-sub", t("输入 — · 输出 —")),
       );
     } else {
       const todayIn = Number.isFinite(todayEntry.input_tokens) ? formatCompactTokens(todayEntry.input_tokens) : t("未知");
@@ -253,34 +253,34 @@ export function mountDailyUsage({Option, dom: {$, el}, store, api, recover}) {
     if (activeDays === 0) {
       kpiRange.append(
         el("span", "kpi-value", t("暂无记录")),
-        el("span", "kpi-sub", dailyModel ? `模型 ${dailyModel} 在此区间无记录` : "此区间内无已完成的本地轮次"),
+        el("span", "kpi-sub", dailyModel ? t("模型 {0} 在此区间无记录", [dailyModel]) : t("此区间内无已完成的本地轮次")),
       );
     } else if (dailyMetric === "tokens") {
       kpiRange.append(
         el("span", "kpi-value", hasTotal ? formatCompactTokens(sumTotal) : t("未知")),
-        el("span", "kpi-sub", `共 ${monitorCount(requestsKnown ? sumRequests : null)} 次 · 入 ${hasInput ? formatCompactTokens(sumInput) : t("未知")}${hasCached ? `（缓存 ${formatCompactTokens(sumCached)}）` : ""} · 出 ${hasOutput ? formatCompactTokens(sumOutput) : t("未知")}`),
+        el("span", "kpi-sub", t("共 {0} 次 · 入 {1}{2} · 出 {3}", [monitorCount(requestsKnown ? sumRequests : null), hasInput ? formatCompactTokens(sumInput) : t("未知"), hasCached ? t("（缓存 {0}）", [formatCompactTokens(sumCached)]) : "", hasOutput ? formatCompactTokens(sumOutput) : t("未知")])),
       );
     } else {
       kpiRange.append(
-        el("span", "kpi-value", `${monitorCount(requestsKnown ? sumRequests : null)} 次`),
-        el("span", "kpi-sub", `Token ${hasTotal ? formatCompactTokens(sumTotal) : t("未知")} · 成功 ${monitorCount(successKnown ? sumSuccess : null)} / 失败 ${monitorCount(failedKnown ? sumFailed : null)}`),
+        el("span", "kpi-value", t("{0} 次", [monitorCount(requestsKnown ? sumRequests : null)])),
+        el("span", "kpi-sub", t("Token {0} · 成功 {1} / 失败 {2}", [hasTotal ? formatCompactTokens(sumTotal) : t("未知"), monitorCount(successKnown ? sumSuccess : null), monitorCount(failedKnown ? sumFailed : null)])),
       );
     }
 
     const kpiActive = el("div", "kpi");
     kpiActive.append(
-      el("span", "kpi-label", "活跃天数 / 活跃日均"),
-      el("span", "kpi-value", `${activeDays} / ${rangeDays} 天`),
+      el("span", "kpi-label", t("活跃天数 / 活跃日均")),
+      el("span", "kpi-value", t("{0} / {1} 天", [activeDays, rangeDays])),
     );
     if (activeDays === 0) {
-      kpiActive.append(el("span", "kpi-sub", "日均：无记录"));
+      kpiActive.append(el("span", "kpi-sub", t("日均：无记录")));
     } else if (dailyMetric === "tokens") {
-      const avgTokText = hasTotal ? `日均 ${formatCompactTokens(Math.round(sumTotal / activeDays))} Token` : "日均 Token：未知";
+      const avgTokText = hasTotal ? t("日均 {0} Token", [formatCompactTokens(Math.round(sumTotal / activeDays))]) : t("日均 Token：未知");
       kpiActive.append(el("span", "kpi-sub", `${avgTokText}${sumUnknownTurns > 0 ? t(" · {0} 轮未知", [sumUnknownTurns]) : ""}`));
     } else {
-      const avgReq = requestsKnown ? `${(sumRequests / activeDays).toFixed(1)} 次` : t("未知");
-      const avgTok = hasTotal ? `${formatCompactTokens(Math.round(sumTotal / activeDays))} Token/天` : "Token 未知";
-      kpiActive.append(el("span", "kpi-sub", `日均 ${avgReq} · ${avgTok}`));
+      const avgReq = requestsKnown ? t("{0} 次", [(sumRequests / activeDays).toFixed(1)]) : t("未知");
+      const avgTok = hasTotal ? t("{0} Token/天", [formatCompactTokens(Math.round(sumTotal / activeDays))]) : t("Token 未知");
+      kpiActive.append(el("span", "kpi-sub", t("日均 {0} · {1}", [avgReq, avgTok])));
     }
 
     summaryEl.replaceChildren(kpiTodayReq, kpiTodayTok, kpiRange, kpiActive);
@@ -288,7 +288,7 @@ export function mountDailyUsage({Option, dom: {$, el}, store, api, recover}) {
     // 构建 GitHub Contributions 风格日历网格
     dailyCellButtons = new Map();
     if (startMs === null || endMs === null || startMs > endMs) {
-      heatmapEl.replaceChildren(el("p", "small", "日期范围无效，无法渲染热力图。"));
+      heatmapEl.replaceChildren(el("p", "small", t("日期范围无效，无法渲染热力图。")));
       detailEl.textContent = "";
       legendEl.replaceChildren();
       return;
@@ -333,7 +333,7 @@ export function mountDailyUsage({Option, dom: {$, el}, store, api, recover}) {
       if (m !== -1 && m !== lastMonth) {
         lastMonth = m;
         if (!(w === 0 && nextWeekChangesMonth) && w - lastLabelWeek >= 2) {
-          span.textContent = `${m}月`;
+          span.textContent = t("{0}月", [m]);
           lastLabelWeek = w;
         }
       }
@@ -344,13 +344,13 @@ export function mountDailyUsage({Option, dom: {$, el}, store, api, recover}) {
     // 星期列（仅标 一 / 三 / 五，对齐 GitHub 风格）
     const weekdaysCol = el("div", "heatmap-weekdays");
     weekdaysCol.setAttribute("aria-hidden", "true");
-    ["", "一", "", "三", "", "五", ""].forEach(label => weekdaysCol.append(el("span", "heatmap-weekday", label)));
+    ["", t("一"), "", t("三"), "", t("五"), ""].forEach(label => weekdaysCol.append(el("span", "heatmap-weekday", label)));
     board.append(weekdaysCol);
 
     // 日期格子网格（由网格容器统一处理 mouseleave，消除跨越 4px 间隙时的详情闪烁）
     const grid = el("div", "heatmap-grid");
     grid.setAttribute("role", "group");
-    grid.setAttribute("aria-label", `近 ${rangeDays} 天每日${dailyMetric === "tokens" ? " Token " : "请求"}热力图`);
+    grid.setAttribute("aria-label", t("近 {0} 天每日{1}热力图", [rangeDays, dailyMetric === "tokens" ? " Token " : t("请求")]));
     grid.addEventListener("mouseleave", () => {
       if (dailyHoverDate !== null) {
         dailyHoverDate = null;
@@ -447,20 +447,20 @@ export function mountDailyUsage({Option, dom: {$, el}, store, api, recover}) {
     };
     const legendItems = [
       addSwatch("empty", t("无记录")),
-      addSwatch("zero", dailyMetric === "tokens" ? "0 Token" : "0 次"),
+      addSwatch("zero", dailyMetric === "tokens" ? "0 Token" : t("0 次")),
     ];
     if (dailyMetric === "tokens" || hasUnknownCell) {
-      legendItems.push(addSwatch("unknown", "用量未知"));
+      legendItems.push(addSwatch("unknown", t("用量未知")));
     }
     const scaleWrap = el("span", "heatmap-legend-item");
-    scaleWrap.append(el("span", "", "少"));
+    scaleWrap.append(el("span", "", t("少")));
     for (const lvl of ["1", "2", "3", "4"]) {
       const s = el("span", "hm-swatch");
       s.dataset.level = lvl;
       s.setAttribute("aria-hidden", "true");
       scaleWrap.append(s);
     }
-    scaleWrap.append(el("span", "", "多"));
+    scaleWrap.append(el("span", "", t("多")));
     legendItems.push(scaleWrap);
     legendEl.replaceChildren(...legendItems);
 
@@ -486,7 +486,7 @@ export function mountDailyUsage({Option, dom: {$, el}, store, api, recover}) {
     dailyHoverDate = null;
     if (clear || denied) {
       dailyData = null;
-      dailyError = denied ? "无权读取每日统计或登录已过期，请使用 AstrBot 管理员账号登录后重试。" : "";
+      dailyError = denied ? t("无权读取每日统计或登录已过期，请使用 AstrBot 管理员账号登录后重试。") : "";
       dailySelectedDate = dailyRenderedSelectedDate = null;
       dailyTabDate = null;
       dailyCellButtons.clear();
@@ -527,14 +527,14 @@ export function mountDailyUsage({Option, dom: {$, el}, store, api, recover}) {
       } else if (parsed.code === "CLOSED") {
         dailyError = t("插件已停用，请启用插件后重试。");
       } else if (parsed.code === "STORAGE_UNAVAILABLE") {
-        dailyError = "本地统计暂不可用，请检查插件数据目录权限或磁盘空间后稍后再试。";
+        dailyError = t("本地统计暂不可用，请检查插件数据目录权限或磁盘空间后稍后再试。");
       } else if (parsed.code === "CSRF_EXPIRED") {
         dailyError = t("页面已过期，请刷新页面后重试。");
         recover(error);
       } else if (parsed.code === "LOGIN_BUSY" || parsed.code === "BUSY") {
         dailyError = t("操作正在进行中，请稍后再试。");
       } else if (!parsed.code && parsed.status === 503) {
-        dailyError = "本地统计存储当前不可用（503），请检查插件数据目录权限或磁盘空间后重试。";
+        dailyError = t("本地统计存储当前不可用（503），请检查插件数据目录权限或磁盘空间后重试。");
       } else {
         dailyError = t("每日统计读取失败，请稍后重试。");
       }

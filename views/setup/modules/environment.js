@@ -72,7 +72,7 @@ export function mountEnvironment({window, dom: {$, badge, dialogs, el, kvItem, s
     const caps = r.advertised_capabilities;
     $("env-diag-list").replaceChildren(...[
       r.customizations_mode ? kvItem(t("组件模式"), r.customizations_mode) : null,
-      r.cli_flags ? kvItem(t("CLI 帮助声明"), `精简=${formatDiagBool(r.cli_flags.include_default_customizations, "列出", "未列出")} · 禁用遥测=${formatDiagBool(r.cli_flags.disable_telemetry, "列出", "未列出")}`) : null,
+      r.cli_flags ? kvItem(t("CLI 帮助声明"), t("精简={0} · 禁用遥测={1}", [formatDiagBool(r.cli_flags.include_default_customizations, t("列出"), t("未列出")), formatDiagBool(r.cli_flags.disable_telemetry, t("列出"), t("未列出"))])) : null,
       r.minimal_tools_status ? kvItem(t("精简状态"), t(minimalToolsLabels[r.minimal_tools_status]) || r.minimal_tools_status) : null,
       r.tool_bridge_transport ? kvItem(t("工具桥 / Socket"), t(transportLabels[r.tool_bridge_transport]) || t("未知")) : null,
       r.process_supervision ? kvItem(t("进程托管"), t(supervisionLabels[r.process_supervision]) || t("未知")) : null,

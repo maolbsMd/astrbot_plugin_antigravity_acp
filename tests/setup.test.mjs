@@ -2,7 +2,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync, readdirSync} from "node:fs";
 import {detectLanguage, t, languageKey} from "../views/setup/modules/i18n.js";
-import {zh, en} from "../views/setup/modules/locales.js";
+import {zh, en, reportMessages} from "../views/setup/modules/locales.js";
 import {mountSetupPage} from "../views/setup/app.js";
 
 const setupDir = new URL("../views/setup/", import.meta.url);
@@ -3408,4 +3408,48 @@ test("language toggling keeps the current tab and model identifiers", async () =
   assert.equal(ui.get("modal-form").hidden, false);
   assert.equal(ui.get("model").value, "gemini-id");
   assert.equal(ui.get("modal-form-title").textContent, "\u6dfb\u52a0\u6a21\u578b");
+});
+
+test("native host locale covers the schema without changing configuration values", () => {
+  const schema = JSON.parse(readFileSync(new URL("../_conf_schema.json", import.meta.url), "utf8"));
+  const locale = JSON.parse(readFileSync(new URL("../.astrbot-plugin/i18n/en-US.json", import.meta.url), "utf8"));
+  assert.deepEqual(Object.keys(locale.config).sort(), Object.keys(schema).sort());
+  for (const [key, fields] of Object.entries(locale.config)) {
+    assert.ok(fields.description, key);
+    if (schema[key].hint) assert.ok(fields.hint, key);
+    assert.ok(Object.keys(fields).every(field => ["description", "hint"].includes(field)), key);
+  }
+  for (const [zhText, enText] of Object.entries(reportMessages)) {
+    const slots = text => [...text.matchAll(/\{(\d+)\}/g)].map(x => x[1]).sort();
+    assert.deepEqual(slots(zhText), slots(enText), enText);
+  }
+});
+
+test("English diagnostics translate headings but keep technical records and redaction", async () => {
+  const data = base();
+  data.providers = [
+    {id: "test-private-provider-01", model: "gemini-3.8-flash-low", enabled: true, tools_mode: "chat"},
+    {id: "test-private-provider-02", model: "test-private-model-alias", enabled: false},
+  ];
+  data.report.status = "blocked";
+  data.report.error_code = "AUTH";
+  data.report.exit_code = 17;
+  const ui = await boot(data, {language: "en-US"});
+  const english = ui.api.buildDiagnosticReport();
+  assert.match(english, /Antigravity ACP redacted diagnostic report/);
+  assert.match(english, /\[Environment check\]/);
+  assert.match(english, /Error code: AUTH .*exit_code=17/);
+  const readCount = ui.getRequests.length;
+  ui.get("language-select").value = "zh-CN";
+  ui.get("language-select").onchange();
+  const chinese = ui.api.buildDiagnosticReport();
+  assert.match(chinese, /\u8131\u654f\u8bca\u65ad\u62a5\u544a/);
+  const records = text => text.split("\n").filter(line => line.includes(" | model="));
+  assert.equal(records(chinese).length, 2);
+  assert.deepEqual(records(english), records(chinese));
+  assert.match(english, /model=gemini-3\.8-flash-low/);
+  assert.doesNotMatch(english, /test-private-/);
+  assert.doesNotMatch(chinese, /test-private-/);
+  assert.equal(ui.getRequests.length, readCount);
+  assert.equal(ui.requests.length, 0);
 });

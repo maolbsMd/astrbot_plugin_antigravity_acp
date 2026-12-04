@@ -174,7 +174,7 @@ export function mountMonitor({dom: {$, badge, el, kvItem, svgNode}, store, api, 
     };
     const amount = value => value === null ? t("未知") : `${monitorCount(value)} (${((value / total) * 100).toFixed(1)}%)`;
     addLegend("input", t("非缓存输入 {0}", [amount(other)]));
-    addLegend("cached", hasCached ? `缓存读取 ${monitorCount(cached)} (${((cached / total) * 100).toFixed(1)}%)` : t("缓存读取 上游未报告"));
+    addLegend("cached", hasCached ? t("缓存读取 {0} ({1}%)", [monitorCount(cached), ((cached / total) * 100).toFixed(1)]) : t("缓存读取 上游未报告"));
     addLegend("output", t("输出 {0}", [amount(output)]));
     block.append(legend);
     return block;
@@ -262,26 +262,26 @@ export function mountMonitor({dom: {$, badge, el, kvItem, svgNode}, store, api, 
       stripText.textContent = matched
         ? `${matched.model} · ${formatEffortBadge(matched.thought_level || "default", store.setup?.global_effort)} · ${t(toolsModeLabels[matched.tools_mode]) || t("跟随总闸")}`
         : (routing.resolved_primary_id || t("未知"));
-      badge("routing-strip-badge", "生效中", "ready");
+      badge("routing-strip-badge", t("生效中"), "ready");
     } else if (routing.resolution_reason === "implicit_first_provider") {
-      stripText.textContent = primaryId ? `已失效 (${primaryId})` : t("未设置");
-      badge("routing-strip-badge", `回退：${routing.resolved_primary_id || t("未知")}`, "error");
+      stripText.textContent = primaryId ? t("已失效 ({0})", [primaryId]) : t("未设置");
+      badge("routing-strip-badge", t("回退：{0}", [routing.resolved_primary_id || t("未知")]), "error");
     } else if (routing.resolution_reason === "non_local_runner") {
-      stripText.textContent = "非本地 runner";
-      badge("routing-strip-badge", "非本地", "warn");
+      stripText.textContent = t("非本地 runner");
+      badge("routing-strip-badge", t("非本地"), "warn");
     } else if (routing.resolution_reason === "missing_primary") {
-      stripText.textContent = "未设置默认模型";
-      badge("routing-strip-badge", "未命中", "error");
+      stripText.textContent = t("未设置默认模型");
+      badge("routing-strip-badge", t("未命中"), "error");
     } else {
-      stripText.textContent = "路由状态未知";
+      stripText.textContent = t("路由状态未知");
       badge("routing-strip-badge", t("未知"));
     }
     const extras = [];
     if (Array.isArray(routing.explicit_fallback_ids) && routing.explicit_fallback_ids.length) {
-      extras.push(`备用 ${routing.explicit_fallback_ids.length} 项`);
+      extras.push(t("备用 {0} 项", [routing.explicit_fallback_ids.length]));
     }
     if (Number.isSafeInteger(routing.non_default_profile_overrides) && routing.non_default_profile_overrides > 0) {
-      extras.push(`${routing.non_default_profile_overrides} 个独立 Profile 覆盖`);
+      extras.push(t("{0} 个独立 Profile 覆盖", [routing.non_default_profile_overrides]));
     }
     stripMeta.textContent = extras.join(" · ");
   }
@@ -313,16 +313,16 @@ export function mountMonitor({dom: {$, badge, el, kvItem, svgNode}, store, api, 
     const busy = store.actionPending || data.busy || activeLogin(data.login);
 
     const routeWarning = routing?.resolution_reason === "implicit_first_provider"
-      ? `全局默认配置（${routing.configured_primary_id || t("未设置")}）未命中，当前隐式路由至 ${routing.resolved_primary_id || t("未知")}。`
-      : routing?.resolution_reason === "missing_primary" && enabledAcp ? "当前未设置可用全局默认模型。" : "";
-    updateAlert("route-alert", routeWarning, enabledAcp ? `切换为 ${enabledAcp.model}` : "前往设置", () => {
+      ? t("全局默认配置（{0}）未命中，当前隐式路由至 {1}。", [routing.configured_primary_id || t("未设置"), routing.resolved_primary_id || t("未知")])
+      : routing?.resolution_reason === "missing_primary" && enabledAcp ? t("当前未设置可用全局默认模型。") : "";
+    updateAlert("route-alert", routeWarning, enabledAcp ? t("切换为 {0}", [enabledAcp.model]) : t("前往设置"), () => {
       if (enabledAcp) action("provider-default", {provider_id: enabledAcp.id, confirm: true});
       else switchTab("models");
     }, busy);
 
     const drifted = providers.filter(p => p.config_drifted);
-    updateAlert("drift-alert", drifted.length ? `${drifted.length} 个模型配置与当前全局总闸或 ACP 规范不一致。` : "",
-      "一键同步", () => action("provider-repair", {all: true}), busy);
+    updateAlert("drift-alert", drifted.length ? t("{0} 个模型配置与当前全局总闸或 ACP 规范不一致。", [drifted.length]) : "",
+      t("一键同步"), () => action("provider-repair", {all: true}), busy);
 
     const scopeAlert = $("command-scope-alert");
     const scopeWarning = typeof data.command_scope_warning === "string" ? data.command_scope_warning.trim() : "";
@@ -331,8 +331,8 @@ export function mountMonitor({dom: {$, badge, el, kvItem, svgNode}, store, api, 
 
     const needsOnboarding = !data.busy && !activeLogin(data.login)
       && data.report?.status === "blocked" && !providers.length;
-    updateAlert("setup-guide-alert", needsOnboarding ? "尚未完成运行环境检测或账号认证，请先前往「环境与认证」完成初始配置。" : "",
-      "前往配置 →", () => switchTab("setup"));
+    updateAlert("setup-guide-alert", needsOnboarding ? t("尚未完成运行环境检测或账号认证，请先前往「环境与认证」完成初始配置。") : "",
+      t("前往配置 →"), () => switchTab("setup"));
   }
 
   function renderMonitor(data) {
@@ -361,7 +361,7 @@ export function mountMonitor({dom: {$, badge, el, kvItem, svgNode}, store, api, 
 
       const head = el("div", "monitor-instance-head");
       const idGroup = el("div", "monitor-id-group");
-      idGroup.append(el("h3", "", row.model || row.provider_id || "未选择模型"));
+      idGroup.append(el("h3", "", row.model || row.provider_id || t("未选择模型")));
       if (row.provider_id && row.model && row.provider_id !== row.model) {
         idGroup.append(el("p", "monitor-model", row.provider_id));
       }
@@ -379,12 +379,12 @@ export function mountMonitor({dom: {$, badge, el, kvItem, svgNode}, store, api, 
         driftBadge.dataset.state = "warn";
         badges.append(driftBadge);
       }
-      const enabledBadge = el("span", "badge", row.enabled === true ? (row.runtime_state === "active" ? "运行中" : t("已启用")) : row.enabled === false ? t("已停用") : t("状态未知"));
+      const enabledBadge = el("span", "badge", row.enabled === true ? (row.runtime_state === "active" ? t("运行中") : t("已启用")) : row.enabled === false ? t("已停用") : t("状态未知"));
       if (row.enabled && row.runtime_state === "active") enabledBadge.dataset.state = "ready";
-      const modeLabel = row.effective_mode === "tools" ? t("工具模式") : row.effective_mode === "chat" ? t("纯聊天") : "模式未知";
+      const modeLabel = row.effective_mode === "tools" ? t("工具模式") : row.effective_mode === "chat" ? t("纯聊天") : t("模式未知");
       badges.append(enabledBadge, el("span", "badge", modeLabel));
       if (row.history_storage === "memory_only") {
-        const storageBadge = el("span", "badge", "仅内存统计");
+        const storageBadge = el("span", "badge", t("仅内存统计"));
         storageBadge.dataset.state = "warn";
         badges.append(storageBadge);
       }
@@ -392,12 +392,12 @@ export function mountMonitor({dom: {$, badge, el, kvItem, svgNode}, store, api, 
       card.append(head);
 
       if (row.runtime_state !== "active") {
-        card.append(el("p", "monitor-empty", row.runtime_state === "configured" ? "已配置未初始化，暂无运行统计。" : "运行状态未知。"));
+        card.append(el("p", "monitor-empty", row.runtime_state === "configured" ? t("已配置未初始化，暂无运行统计。") : t("运行状态未知。")));
       } else if (summary?.total_turns === 0 && !recent.length) {
         const activeSess = monitorCount(pool?.active_sessions);
         const maxSess = pool ? monitorCount(pool.max_sessions) : t("未知");
         const liveProc = monitorCount(pool?.live_processes);
-        card.append(el("p", "monitor-empty", `已就绪，近 24h 暂无请求样本 · 会话 ${activeSess} / ${maxSess} · 存活进程 ${liveProc}`));
+        card.append(el("p", "monitor-empty", t("已就绪，近 24h 暂无请求样本 · 会话 {0} / {1} · 存活进程 {2}", [activeSess, maxSess, liveProc])));
         if (row.enabled && row.instance_id && sessions) card.append(sessions.sessionDisclosure(row.instance_id));
       } else {
         const overview = el("div", "monitor-overview");
@@ -420,17 +420,17 @@ export function mountMonitor({dom: {$, badge, el, kvItem, svgNode}, store, api, 
           renderPoolTile(pool),
           renderRequestsTile(summary),
           renderRingTile(
-            "会话复用率",
+            t("会话复用率"),
             summary?.reuse_rate,
-            sentTurns > 0 ? `基于 ${monitorCount(sentTurns)} 次实际发送` : "",
+            sentTurns > 0 ? t("基于 {0} 次实际发送", [monitorCount(sentTurns)]) : "",
             sentTurns === 0 ? t("暂无样本") : t("未知"),
             "var(--chart-input)",
           ),
           renderRingTile(
-            "缓存读取占比",
+            t("缓存读取占比"),
             summary?.cache_token_ratio,
-            missingCache > 0 ? `${monitorCount(missingCache)} 轮缺缓存字段` : reportedTurns > 0 ? `基于 ${monitorCount(reportedTurns)} 轮已上报` : "",
-            reportedTurns > 0 && reportedTurns === missingCache ? "未报告缓存字段"
+            missingCache > 0 ? t("{0} 轮缺缓存字段", [monitorCount(missingCache)]) : reportedTurns > 0 ? t("基于 {0} 轮已上报", [monitorCount(reportedTurns)]) : "",
+            reportedTurns > 0 && reportedTurns === missingCache ? t("未报告缓存字段")
               : reportedTurns === 0 ? t("暂无样本") : t("未知"),
             "var(--chart-cached)",
           ),
@@ -464,7 +464,7 @@ export function mountMonitor({dom: {$, badge, el, kvItem, svgNode}, store, api, 
 
   function syncRefreshButton() {
     $("monitor-refresh").disabled = Boolean(monitorPending) || providerWriting || !store.canReadMonitor();
-    $("monitor-refresh").textContent = monitorPending ? "刷新中…" : t("刷新");
+    $("monitor-refresh").textContent = monitorPending ? t("刷新中…") : t("刷新");
   }
 
   function invalidate({clear = false} = {}) {
@@ -526,14 +526,14 @@ export function mountMonitor({dom: {$, badge, el, kvItem, svgNode}, store, api, 
         sessions?.closeSessions();
       }
       if (denied) {
-        $("monitor-message").textContent = "无权读取监控或登录已过期，请使用 AstrBot 管理员账号登录后刷新。";
+        $("monitor-message").textContent = t("无权读取监控或登录已过期，请使用 AstrBot 管理员账号登录后刷新。");
         $("monitor-instances").replaceChildren();
         $("monitor-updated").textContent = "";
         monitorSnapshot = monitorSignature = undefined;
         renderRouting(panelRouting(store.setup?.routing));
         onDenied();
       } else if (parsed.code === "CLOSED" || (!parsed.code && parsed.status === 503)) {
-        $("monitor-message").textContent = "插件已停用，请启用插件后刷新。";
+        $("monitor-message").textContent = t("插件已停用，请启用插件后刷新。");
       } else if (parsed.code === "CSRF_EXPIRED") {
         $("monitor-message").textContent = t("页面已过期，请刷新页面后重试。");
         recover(error);

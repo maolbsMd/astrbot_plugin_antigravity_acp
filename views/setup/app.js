@@ -1,4 +1,4 @@
-import {mountLanguage, t} from "./modules/i18n.js";
+import {getLanguage, mountLanguage, t} from "./modules/i18n.js";
 import {parseBridgeError, isAuthDeniedError, formatPanelError, createApi} from "./modules/api.js";
 import {createSetupStore} from "./modules/state.js";
 import {createDom} from "./modules/dom.js";
@@ -45,7 +45,7 @@ export async function mountSetupPage({
   const history = mountTurnHistory({window, Option, dom, store, api, readMonitor: () => monitor.snapshot, recover});
   const readReport = () => buildDiagnosticReport({
     setup: store.setup, monitor: monitor.snapshot, monitorStale: monitor.stale,
-    policy: policy.snapshot, quota: quota.diagnostic, now: new Date(),
+    policy: policy.snapshot, quota: quota.diagnostic, now: new Date(), language: getLanguage(),
   });
   const diagnostics = mountDiagnosticCopy({$, copyText, store, readReport});
 
@@ -384,6 +384,7 @@ export async function mountSetupPage({
     repaintConnection();
     environment.refreshLocale();
     providers.refreshLocale();
+    sessions.refreshLocale();
     policy.renderToolPolicy();
     quota.renderQuota();
     daily.renderDaily();

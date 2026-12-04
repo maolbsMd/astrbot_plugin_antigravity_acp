@@ -156,7 +156,7 @@ export function mountToolPolicy({Option, dom: {$, badge, el}, store, api, recove
     for (const src of orderedSources) {
       const items = grouped.get(src);
       if (!items?.length) continue;
-      const secInfo = toolSourceSections[src] || {title: `其他工具（${src}）`, desc: ""};
+      const secInfo = toolSourceSections[src] || {title: t("其他工具（{0}）", [src]), desc: ""};
       const groupEl = el("div", "tool-group");
       const gHead = el("div", "tool-group-head");
       gHead.append(el("h3", "", t(secInfo.title)));
@@ -289,15 +289,15 @@ export function mountToolPolicy({Option, dom: {$, badge, el}, store, api, recove
         const limitationText = typeof tool.limitation === "string" ? tool.limitation.trim() : "";
         if (isPostObservation && tool.risk === "network") {
           const noteText = currentVal === "allow"
-            ? "事后拦截：自动触发并计入工具调用次数，超限尽量中止，已发出请求无法撤回。"
-            : "事后拦截：发现时请求可能已经发出，不能保证百分之百拦住；开启后计入工具调用次数。";
+            ? t("事后拦截：自动触发并计入工具调用次数，超限尽量中止，已发出请求无法撤回。")
+            : t("事后拦截：发现时请求可能已经发出，不能保证百分之百拦住；开启后计入工具调用次数。");
           row.append(el("div", "tool-risk-note", noteText));
         } else if (limitationText) {
           row.append(el("div", "tool-risk-note", limitationText));
         } else if (isPostObservation) {
-          row.append(el("div", "tool-risk-note", "事后拦截：发现时操作可能已执行，无法在执行前拦住。"));
+          row.append(el("div", "tool-risk-note", t("事后拦截：发现时操作可能已执行，无法在执行前拦住。")));
         } else if (tool.risk === "high" && (editable || currentVal === "allow_once")) {
-          row.append(el("div", "tool-risk-note", "仅限隔离工作区顶层 .txt，支持按行读取与无 MCP 独立启用，与 MCP 共用调用次数上限。"));
+          row.append(el("div", "tool-risk-note", t("仅限隔离工作区顶层 .txt，支持按行读取与无 MCP 独立启用，与 MCP 共用调用次数上限。")));
         }
 
         if (isLockedDeny && tool.capability === "unsupported") {
@@ -355,7 +355,7 @@ export function mountToolPolicy({Option, dom: {$, badge, el}, store, api, recove
       if (toolPolicySaving !== write || !store.isCurrent(write)) return;
       store.advanceWrite();
       if (!saved || typeof saved !== "object" || !Array.isArray(saved.tools)) {
-        throw new Error("返回的工具策略格式异常");
+        throw new Error(t("返回的工具策略格式异常"));
       }
       toolPolicySaving = false;
       toolPolicyServer = saved;
@@ -371,7 +371,7 @@ export function mountToolPolicy({Option, dom: {$, badge, el}, store, api, recove
         kind: "ok",
       };
       renderToolPolicy();
-      toast("工具策略已保存", "ok");
+      toast(t("工具策略已保存"), "ok");
     } catch (error) {
       if (toolPolicySaving !== write || !store.isCurrent(write)) return;
       store.advanceWrite();
@@ -380,24 +380,24 @@ export function mountToolPolicy({Option, dom: {$, badge, el}, store, api, recove
       const parsed = parseBridgeError(error);
       let msg;
       if (parsed.code === "CSRF_EXPIRED") {
-        msg = "页面已过期，请刷新页面后重试（已保留当前编辑内容）。";
+        msg = t("页面已过期，请刷新页面后重试（已保留当前编辑内容）。");
       } else if (isAuthDeniedError(error)) {
         msg = parsed.code === "FORBIDDEN"
-          ? "无权修改工具策略，请确认当前账号为 AstrBot 面板管理员（已保留当前编辑内容）。"
+          ? t("无权修改工具策略，请确认当前账号为 AstrBot 面板管理员（已保留当前编辑内容）。")
           : !parsed.code && parsed.status === 403
-            ? "保存失败：登录态或安全令牌已过期，请刷新页面后重试（已保留当前编辑内容）。"
-            : "无权修改工具策略或登录已过期，请重新登录后重试（已保留当前编辑内容）。";
+            ? t("保存失败：登录态或安全令牌已过期，请刷新页面后重试（已保留当前编辑内容）。")
+            : t("无权修改工具策略或登录已过期，请重新登录后重试（已保留当前编辑内容）。");
       } else if (parsed.code === "CLOSED" || (!parsed.code && parsed.status === 503)) {
-        msg = "插件已停用，无法保存策略，请启用插件后重试（已保留当前编辑内容）。";
+        msg = t("插件已停用，无法保存策略，请启用插件后重试（已保留当前编辑内容）。");
       } else if (parsed.code === "LOGIN_BUSY") {
-        msg = "官方登录正在进行中，请等待登录完成后再保存（已保留当前编辑内容）。";
+        msg = t("官方登录正在进行中，请等待登录完成后再保存（已保留当前编辑内容）。");
       } else if (parsed.code === "BUSY" || (!parsed.code && parsed.status === 409)) {
-        msg = "其他操作正在进行中，请稍后再试（已保留当前编辑内容）。";
+        msg = t("其他操作正在进行中，请稍后再试（已保留当前编辑内容）。");
       } else if (parsed.code === "STORAGE_UNAVAILABLE") {
-        msg = "本地统计暂不可用，请稍后再试（已保留当前编辑内容）。";
+        msg = t("本地统计暂不可用，请稍后再试（已保留当前编辑内容）。");
       } else {
-        const fallback = parsed.status === 500 ? "持久化写入失败" : "保存工具策略失败";
-        msg = `${formatPanelError(error, fallback)}（已保留当前编辑内容，可修正后重试）`;
+        const fallback = parsed.status === 500 ? t("持久化写入失败") : t("保存工具策略失败");
+        msg = t("{0}（已保留当前编辑内容，可修正后重试）", [formatPanelError(error, fallback)]);
       }
       toolPolicyFeedback = {message: msg, kind: "error"};
       renderToolPolicy();
