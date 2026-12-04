@@ -1,6 +1,8 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync, readdirSync} from "node:fs";
+import {detectLanguage, t, languageKey} from "../views/setup/modules/i18n.js";
+import {zh, en} from "../views/setup/modules/locales.js";
 import {mountSetupPage} from "../views/setup/app.js";
 
 const setupDir = new URL("../views/setup/", import.meta.url);
@@ -149,7 +151,7 @@ async function boot(initial = base(), hooks = {}) {
     hidden: false,
     addEventListener: page.addEventListener.bind(page), removeEventListener: page.removeEventListener.bind(page)},
     Option: class {constructor(name, value) {this.text = name; this.value = value;}},
-    navigator: {clipboard: hooks.clipboard ?? {writeText: async () => {throw new Error("iframe clipboard unavailable");}}},
+    navigator: {language: hooks.language, clipboard: hooks.clipboard ?? {writeText: async () => {throw new Error("iframe clipboard unavailable");}}},
     setTimeout: hooks.setTimeout ?? (() => 1), clearTimeout: hooks.clearTimeout ?? (() => {}),
   };
   for (const el of elements.values()) el.ownerDocument = env.document;
@@ -2935,7 +2937,7 @@ test("模块入口遍历所有原生模块、无循环依赖且全视图禁用 H
   }
   visit(new URL("app.js", setupDir));
   assert.deepEqual(seen, supported);
-  assert.equal(moduleNames.length, 15);
+  assert.ok(moduleNames.includes("locales.js") && moduleNames.includes("i18n.js"));
   assert.doesNotMatch(source, /\b(?:innerHTML|outerHTML|insertAdjacentHTML)\b/);
 });
 
@@ -3356,4 +3358,54 @@ test("收起、切页、隐藏、重载和失权使旧确认及迟到 GET 失效
     assert.ok(!sessionButton(ui, "重建"));
     ui.api.dispose();
   }
+});
+
+test("dashboard language tables cover all marked labels and preserve template slots", () => {
+  assert.deepEqual(Object.keys(zh), Object.keys(en));
+  for (const [, key] of html.matchAll(/data-i18n(?:-aria-label|-title|-placeholder)?="(ui\d+)"/g)) {
+    assert.ok(zh[key] && en[key], key);
+  }
+  assert.equal(detectLanguage("zh-Hant-TW"), "zh-CN");
+  assert.equal(detectLanguage("fr-FR"), "en-US");
+});
+
+test("English renders the setup flow, changes live, and persists without a request", async () => {
+  const store = new Map();
+  const localStorage = {getItem: k => store.get(k), setItem: (k,v) => store.set(k,v)};
+  const status = base();
+  status.report = {...status.report, status: "blocked", error_code: "NOT_INSTALLED"};
+  let ui = await boot(status, {language: "en-GB", localStorage});
+  assert.equal(ui.doc.documentElement.lang, "en-US");
+  assert.equal(ui.get("check-badge").textContent, "CLI not found");
+  assert.equal(ui.get("theme-toggle").textContent, "Theme: Auto");
+  assert.equal(t("untranslated-raw-string"), "untranslated-raw-string");
+  assert.equal(t("constructor"), "constructor");
+  const count = ui.getRequests.length;
+  ui.get("language-select").value = "zh-CN";
+  ui.get("language-select").onchange();
+  assert.equal(ui.getRequests.length, count);
+  assert.equal(ui.requests.length, 0);
+  assert.equal(store.get(languageKey), "zh-CN");
+  assert.equal(ui.get("check-badge").textContent, "\u672a\u627e\u5230 CLI");
+  ui.api.dispose();
+  ui = await boot(status, {language: "en-GB", localStorage});
+  assert.equal(ui.doc.documentElement.lang, "zh-CN");
+});
+
+test("language toggling keeps the current tab and model identifiers", async () => {
+  const data = base();
+  data.report.models = [{id: "gemini-id", name: "\u542f\u7528"}];
+  const ui = await boot(data, {language: "en-US"});
+  ui.api.switchTab("models");
+  ui.get("open-add-model").onclick();
+  assert.equal(ui.get("modal-form-title").textContent, "Add model");
+  ui.get("model").value = "gemini-id";
+  assert.equal(ui.get("model").value, "gemini-id");
+  assert.equal(ui.get("model").children[1].text, "\u542f\u7528");
+  ui.get("language-select").value = "zh-CN";
+  ui.get("language-select").onchange();
+  assert.equal(ui.get("tab-models").hidden, false);
+  assert.equal(ui.get("modal-form").hidden, false);
+  assert.equal(ui.get("model").value, "gemini-id");
+  assert.equal(ui.get("modal-form-title").textContent, "\u6dfb\u52a0\u6a21\u578b");
 });

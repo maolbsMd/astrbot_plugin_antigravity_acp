@@ -1,3 +1,4 @@
+import {t} from "./i18n.js";
 import {parseBridgeError} from "./api.js";
 import {fallbackReasonLabels, monitorCount, rebuildReasonLabels} from "./formatters.js";
 
@@ -79,7 +80,7 @@ export function mountSessions({dom: {$, el}, store, api, recover}) {
     const seq = ++sessionSeq, ticket = store.ticket();
     const current = () => view === sessionView && seq === sessionSeq && store.isCurrent(ticket) && store.canReadMonitor();
     view.handles.length = 0;
-    const status = el("p", "small", notice || "正在读取会话…");
+    const status = el("p", "small", notice || t("正在读取会话…"));
     status.setAttribute("role", "status");
     view.list.replaceChildren(status);
     try {
@@ -125,7 +126,7 @@ export function mountSessions({dom: {$, el}, store, api, recover}) {
     closeSessionConfirm();
     if (!view || index === null || view.submitting || !view.handles[index] || !ticket.csrf || !store.isCurrent(ticket)) return;
     view.submitting = true;
-    let notice = "会话已释放", refresh = true;
+    let notice = t("会话已释放"), refresh = true;
     try {
       await api.post("setup/session-rebuild", {
         csrf: ticket.csrf,
@@ -135,7 +136,7 @@ export function mountSessions({dom: {$, el}, store, api, recover}) {
       });
     } catch (error) {
       const {code, status} = parseBridgeError(error);
-      notice = sessionBlocks[code] || (code === "CSRF_EXPIRED" ? "页面已过期，请刷新" : "重建未确认，请重新查看会话");
+      notice = sessionBlocks[code] || (code === "CSRF_EXPIRED" ? t("页面已过期，请刷新") : t("重建未确认，请重新查看会话"));
       refresh = [404, 409].includes(status) || Object.hasOwn(sessionBlocks, code);
       if (code === "CSRF_EXPIRED") recover(error);
     } finally {

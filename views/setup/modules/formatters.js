@@ -1,3 +1,4 @@
+import {t} from "./i18n.js";
 export const activeLogin = (login) => Boolean(login?.busy);
 export const stages = {
   discovery: "查找 CLI", isolation: "检查隔离目录", authentication: "检查认证",
@@ -127,8 +128,8 @@ export const toolSourceSections = {
 // 契约注册的聊天管理员指令清单
 
 export function formatFaultBrief(code) {
-  if (!code) return "请求异常";
-  return faultLabels[code] || "请求异常";
+  if (!code) return t("请求异常");
+  return faultLabels[code] || t("请求异常");
 }
 
 export function formatQuotaError(error) {
@@ -143,13 +144,13 @@ export function formatQuotaWindow(win) {
 
 export function globalEffortText(globalEffort = "default") {
   return globalEffort === "default"
-    ? "跟随全局（CLI默认）"
-    : `跟随全局（${effortLabels[globalEffort] || globalEffort}）`;
+    ? t("跟随全局（CLI默认）")
+    : t("跟随全局（{0}）", [effortLabels[globalEffort] || globalEffort]);
 }
 
 export function formatEffortBadge(effort, globalEffort) {
   if (effort === "default") return globalEffortText(globalEffort);
-  return `思考：${effortLabels[effort] || effort}`;
+  return t("思考：{0}", [effortLabels[effort] || effort]);
 }
 
 export const monitorCount = value => Number.isFinite(value) ? value.toLocaleString() : "未知";

@@ -1,3 +1,4 @@
+import {getLanguage, t} from "./i18n.js";
 import {formatPanelError, isAuthDeniedError, parseBridgeError} from "./api.js";
 import {activeLogin, toolCapabilityLabels, toolPolicyChoiceLabels, toolRiskLabels, toolSourceSections} from "./formatters.js";
 
@@ -31,9 +32,9 @@ export function mountToolPolicy({Option, dom: {$, badge, el}, store, api, recove
   }
 
   function formatPendingTargetLabel(policyValue, isSwitch) {
-    if (policyValue === "deny") return "关闭";
-    if (policyValue === "allow") return isSwitch ? "开启" : "允许";
-    return toolPolicyChoiceLabels[policyValue] || policyValue || "变更";
+    if (policyValue === "deny") return t("关闭");
+    if (policyValue === "allow") return isSwitch ? t("开启") : t("允许");
+    return t(toolPolicyChoiceLabels[policyValue]) || policyValue || t("变更");
   }
 
   function recomputeToolPolicyDirty() {
@@ -92,13 +93,13 @@ export function mountToolPolicy({Option, dom: {$, badge, el}, store, api, recove
     dirtyBadge.hidden = !toolPolicyDirty;
 
     if (!policy) {
-      badge("tool-policy-master-badge", "状态未知", "");
+      badge("tool-policy-master-badge", t("状态未知"), "");
       masterAlert.hidden = true;
       reloadAlert.hidden = true;
       actionsEl.hidden = true;
-      const emptySig = "empty-policy";
+      const emptySig = getLanguage() + ":empty-policy";
       if (toolPolicyRenderSig !== emptySig) {
-        listEl.replaceChildren(el("p", "small", "尚未获取到工具策略信息，等待后端状态返回。"));
+        listEl.replaceChildren(el("p", "small", t("尚未获取到工具策略信息，等待后端状态返回。")));
         toolPolicyRenderSig = emptySig;
       }
       return;
@@ -108,19 +109,19 @@ export function mountToolPolicy({Option, dom: {$, badge, el}, store, api, recove
     const masterKnown = typeof policy.enable_tools === "boolean";
     badge(
       "tool-policy-master-badge",
-      !masterKnown ? "总闸状态未知" : masterEnabled ? "总闸已开启" : "总闸已关闭",
+      !masterKnown ? t("总闸状态未知") : masterEnabled ? t("总闸已开启") : t("总闸已关闭"),
       !masterKnown ? "" : masterEnabled ? "ready" : "warn",
     );
 
     if (masterKnown && !masterEnabled) {
-      masterAlert.textContent = "全局工具总闸当前已关闭，以下工具策略均不生效。如需启用，请在 AstrBot 插件配置中开启工具总闸并重载插件。";
+      masterAlert.textContent = t("全局工具总闸当前已关闭，以下工具策略均不生效。如需启用，请在 AstrBot 插件配置中开启工具总闸并重载插件。");
       masterAlert.hidden = false;
     } else {
       masterAlert.hidden = true;
     }
 
     if (policy.reload_required) {
-      reloadAlert.textContent = "已保存新的内置工具策略，请重载插件使其生效。";
+      reloadAlert.textContent = t("已保存新的内置工具策略，请重载插件使其生效。");
       reloadAlert.hidden = false;
     } else {
       reloadAlert.hidden = true;
@@ -131,14 +132,14 @@ export function mountToolPolicy({Option, dom: {$, badge, el}, store, api, recove
     actionsEl.hidden = !hasEditable;
     resetBtn.disabled = !toolPolicyDirty || toolPolicySaving;
     saveBtn.disabled = !toolPolicyDirty || toolPolicySaving || busy || !store.setup?.csrf;
-    saveBtn.textContent = toolPolicySaving ? "保存中…" : "保存策略";
+    saveBtn.textContent = toolPolicySaving ? t("保存中…") : t("保存策略");
 
-    const sig = JSON.stringify([policy, toolPolicyDraft, toolPolicySaving, busy]);
+    const sig = JSON.stringify([getLanguage(), policy, toolPolicyDraft, toolPolicySaving, busy]);
     if (toolPolicyRenderSig === sig) return;
     toolPolicyRenderSig = sig;
 
     if (!tools.length) {
-      listEl.replaceChildren(el("p", "small", "后端未返回任何工具项。"));
+      listEl.replaceChildren(el("p", "small", t("后端未返回任何工具项。")));
       return;
     }
 
@@ -158,7 +159,7 @@ export function mountToolPolicy({Option, dom: {$, badge, el}, store, api, recove
       const secInfo = toolSourceSections[src] || {title: `其他工具（${src}）`, desc: ""};
       const groupEl = el("div", "tool-group");
       const gHead = el("div", "tool-group-head");
-      gHead.append(el("h3", "", secInfo.title));
+      gHead.append(el("h3", "", t(secInfo.title)));
       if (secInfo.desc) gHead.append(el("p", "small", secInfo.desc));
       groupEl.append(gHead);
 
@@ -177,14 +178,14 @@ export function mountToolPolicy({Option, dom: {$, badge, el}, store, api, recove
         if (!editable && !rowReloadRequired) row.dataset.readonly = "true";
 
         const titleRow = el("div", "tool-row-title");
-        titleRow.append(el("strong", "", tool.purpose || tool.id || "未命名工具"));
+        titleRow.append(el("strong", "", tool.purpose || tool.id || t("未命名工具")));
         if (tool.id) titleRow.append(el("code", "", tool.id));
 
         // 仅对可配置工具展示风险徽标；宿主管控与固定拒绝项保持精简
         if (!isLockedDeny && tool.risk && tool.risk !== "host") {
           const riskInfo = toolRiskLabels[tool.risk];
           if (riskInfo) {
-            const riskBadge = el("span", "badge", riskInfo.text);
+            const riskBadge = el("span", "badge", t(riskInfo.text));
             if (riskInfo.state) riskBadge.dataset.state = riskInfo.state;
             titleRow.append(riskBadge);
           } else {
@@ -194,8 +195,8 @@ export function mountToolPolicy({Option, dom: {$, badge, el}, store, api, recove
 
         // 能力状态徽标（experimental / unverified / unsupported）
         if (tool.capability && tool.capability !== "supported") {
-          const capInfo = toolCapabilityLabels[tool.capability] || {text: "能力未知", state: "warn"};
-          const capBadge = el("span", "badge", capInfo.text);
+          const capInfo = toolCapabilityLabels[tool.capability] || {text: t("能力未知"), state: "warn"};
+          const capBadge = el("span", "badge", t(capInfo.text));
           if (capInfo.state) capBadge.dataset.state = capInfo.state;
           titleRow.append(capBadge);
         }
@@ -204,18 +205,18 @@ export function mountToolPolicy({Option, dom: {$, badge, el}, store, api, recove
         let effText = "", effState = "";
         if (masterKnown && !masterEnabled) {
           if (!isLockedDeny) {
-            effText = "未生效（总闸关闭）";
+            effText = t("未生效（总闸关闭）");
           }
         } else if (rowReloadRequired) {
-          const currentStateText = tool.effective === true ? "当前生效" : tool.effective === false ? "当前未生效" : "待重载";
+          const currentStateText = tool.effective === true ? t("当前生效") : tool.effective === false ? t("当前未生效") : t("待重载");
           const nextStateText = formatPendingTargetLabel(tool.policy, isSwitch);
-          effText = `${currentStateText} · 重载后${nextStateText}`;
+          effText = t("{0} · 重载后{1}", [currentStateText, nextStateText]);
           effState = "warn";
         } else if (tool.effective === true) {
-          effText = "当前生效";
+          effText = t("当前生效");
           effState = "ready";
         } else if (tool.effective === false && !isLockedDeny) {
-          effText = "未生效";
+          effText = t("未生效");
         }
         if (rowReloadRequired && (!masterKnown || masterEnabled)) {
           row.dataset.reloadPending = "true";
@@ -234,12 +235,12 @@ export function mountToolPolicy({Option, dom: {$, badge, el}, store, api, recove
         if (isSwitch) {
           const isOn = currentVal === "allow";
           const wrap = el("div", "tool-switch-wrap");
-          const stateText = el("span", isOn ? "tool-switch-state is-on" : "tool-switch-state", isOn ? "开启" : "关闭");
+          const stateText = el("span", isOn ? "tool-switch-state is-on" : "tool-switch-state", isOn ? t("开启") : t("关闭"));
           const sw = el("button", "tool-switch");
           sw.type = "button";
           sw.setAttribute("role", "switch");
           sw.setAttribute("aria-checked", String(isOn));
-          sw.setAttribute("aria-label", `${tool.purpose || tool.id}开关`);
+          sw.setAttribute("aria-label", t("{0}开关", [tool.purpose || tool.id]));
           sw.disabled = toolPolicySaving || busy;
           const thumb = el("span", "tool-switch-thumb");
           thumb.setAttribute("aria-hidden", "true");
@@ -255,9 +256,9 @@ export function mountToolPolicy({Option, dom: {$, badge, el}, store, api, recove
         } else if (editable) {
           const seg = el("div", "seg-group");
           seg.setAttribute("role", "group");
-          seg.setAttribute("aria-label", `${tool.purpose || tool.id} 策略`);
+          seg.setAttribute("aria-label", t("{0} 策略", [tool.purpose || tool.id]));
           tool.choices.forEach((choice) => {
-            const btn = el("button", "seg-btn", toolPolicyChoiceLabels[choice] || choice);
+            const btn = el("button", "seg-btn", t(toolPolicyChoiceLabels[choice]) || choice);
             btn.type = "button";
             const active = currentVal === choice;
             btn.classList.toggle("is-active", active);
@@ -275,8 +276,8 @@ export function mountToolPolicy({Option, dom: {$, badge, el}, store, api, recove
           controlWrap.append(seg);
         } else {
           const roLabel = tool.source === "mcp"
-            ? "宿主管控"
-            : (currentVal === "deny" ? "已拒绝" : (toolPolicyChoiceLabels[currentVal] || currentVal || "已拒绝"));
+            ? t("宿主管控")
+            : (currentVal === "deny" ? t("已拒绝") : (t(toolPolicyChoiceLabels[currentVal]) || currentVal || t("已拒绝")));
           controlWrap.append(el("span", "policy-readonly", roLabel));
         }
 
@@ -310,7 +311,7 @@ export function mountToolPolicy({Option, dom: {$, badge, el}, store, api, recove
         const ul = el("div", "tool-list");
         primaryRows.forEach((row) => ul.append(row));
         const drawer = el("details", "drawer tool-locked-drawer");
-        drawer.append(el("summary", "", `固定拒绝的内置工具（${lockedUnsupportedRows.length} 项）`));
+        drawer.append(el("summary", "", t("固定拒绝的内置工具（{0} 项）", [lockedUnsupportedRows.length])));
         const drawerBody = el("div", "drawer-body");
         const lockedUl = el("div", "tool-list");
         lockedUnsupportedRows.forEach((row) => lockedUl.append(row));
@@ -366,7 +367,7 @@ export function mountToolPolicy({Option, dom: {$, badge, el}, store, api, recove
       toolPolicyDraft = nextDraft;
       toolPolicyDirty = false;
       toolPolicyFeedback = {
-        message: saved.reload_required ? "工具策略已保存，请重载插件使其生效。" : "工具策略已保存。",
+        message: saved.reload_required ? t("工具策略已保存，请重载插件使其生效。") : t("工具策略已保存。"),
         kind: "ok",
       };
       renderToolPolicy();
