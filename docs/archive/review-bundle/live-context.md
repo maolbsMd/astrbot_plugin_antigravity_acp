@@ -1,4 +1,4 @@
-# 目标生产环境（小鱼，腾讯云上海，docker）
+# 目标生产环境（Linux 容器，docker）
 - AstrBot 4.29.4（自建镜像 astrbot-local:agy-v4.29.4-20261107），容器 Python 3.12.13，Linux 宿主。
 - 插件 astrbot_plugin_antigravity_acp 现网 v0.5.1（main 分支历史版，非 git 部署，文件覆盖安装）；插件目录含离线交接文档 HANDOFF_0.4.0.md、TEST_REPORT_0.4.x.md。
 - 真实 AGY CLI 1.5.8 在容器内 /AstrBot/data/tools/agy/antigravity，经同目录 agy wrapper + auth-launcher.py 适配（仓库外部署适配，PR diff 不涉及，但 provider 会通过 command 配置调用它）。

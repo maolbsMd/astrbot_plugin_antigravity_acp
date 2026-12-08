@@ -1,6 +1,6 @@
 # Agent 工作入口
 
-官方 `agy acp` 通过 stdio 接入 AstrBot `agy_acp` Provider。当前版本见 [metadata.yaml](metadata.yaml)，宿主范围 `>=4.29.4,<4.31`，Python 3.11+。v0.12.0 已于 2026-12-05 在 `shanghai` 的 AstrBot 4.30.0 生产容器验收，覆盖插件加载、兼容层安装、Provider 注册、状态与额度接口和一轮真实 webchat。真实 iframe 完整交互矩阵、QQ 端到端工具链、Windows/macOS 实机与长期高并发仍待验证。见[兼容登记](docs/compatibility.md)和[发布验收](docs/testing.md#v0120-cli-子进程环境隔离验收)。以任务基线的实际源码确定契约，测试用于核对，历史 Issue、PR 和交接报告用于追溯。
+官方 `agy acp` 通过 stdio 接入 AstrBot `agy_acp` Provider。当前版本见 [metadata.yaml](metadata.yaml)，宿主范围 `>=4.29.4,<4.31`，Python 3.11+。v0.12.0 已于 2026-12-05 在 AstrBot 4.30.0 生产容器验收，覆盖插件加载、兼容层安装、Provider 注册、状态与额度接口和一轮真实 webchat。真实 iframe 完整交互矩阵、QQ 端到端工具链、Windows/macOS 实机与长期高并发仍待验证。见[兼容登记](docs/compatibility.md)和[发布验收](docs/testing.md#v0120-cli-子进程环境隔离验收)。以任务基线的实际源码确定契约，测试用于核对，历史 Issue、PR 和交接报告用于追溯。
 
 ## 必须保持的边界
 

@@ -57,7 +57,7 @@ Windows 跳过项：POSIX 文件属主/权限检查、Unix socket 专项、官�
 
 修复提交推送后，以 PR 当前 HEAD 的 Regression tests 为准核对 Linux/Windows × Python 3.11/3.12 四项结果；本记录不沿用原始失败提交的结果。
 
-## 实机验收（2026-11-15，小鱼生产环境）
+## 实机验收（2026-11-15，生产环境）
 
 生产环境：docker AstrBot 4.29.4（自建镜像）+ AGY CLI 1.5.8（consumer OAuth + auth bridge 部署适配），插件由 v0.5.1 覆盖部署为本分支 HEAD（8ff6513）。
 

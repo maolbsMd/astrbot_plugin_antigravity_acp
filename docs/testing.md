@@ -38,7 +38,7 @@ CI 独立运行 `python -m tests.host_runner_contract`，将 `AGY_HOST_RUNNER_SO
 
 4.30.0 正式版另有 `python -m unittest tests.test_astrbot_430_contract -v`，覆盖图片结果索引、压缩 Provider 的无工具边界与会话身份。将 `AGY_HOST_430_RELEASE_RUNNER_SOURCE` 指向官方 `b6dfe22` checkout 下的 `astrbot/core/agent/runners/tool_loop_agent_runner.py`，runner 签名和真实模板检查会从同一源码树取材。未设置时该源码用例跳过。[正式版契约测试](../tests/test_astrbot_430_contract.py)
 
-v0.9.5 发布前已在 `shanghai` 实机完成宿主契约复核：宿主 Python 3.13.5 与 AstrBot 4.29.4 容器（Python 3.12.13）各自注入官方 4.29.4 runner/manager 与 v4.30.0-beta.2 runner/manager 源码，全量 428 项通过（11 项 Windows 专属跳过），`test_b06_side_effects` 4/4（含 #32 配对副作用用例）、`test_host_replay` + `test_routing` 20 项无跳过，会话/工具回填/诊断/故障守卫交叉回归 87 项通过。4.30 阶段适配证据与退役条件见 [兼容登记](compatibility.md)。
+v0.9.5 发布前已在生产环境实机完成宿主契约复核：宿主 Python 3.13.5 与 AstrBot 4.29.4 容器（Python 3.12.13）各自注入官方 4.29.4 runner/manager 与 v4.30.0-beta.2 runner/manager 源码，全量 428 项通过（11 项 Windows 专属跳过），`test_b06_side_effects` 4/4（含 #32 配对副作用用例）、`test_host_replay` + `test_routing` 20 项无跳过，会话/工具回填/诊断/故障守卫交叉回归 87 项通过。4.30 阶段适配证据与退役条件见 [兼容登记](compatibility.md)。
 
 v0.9.6 发布前，PR #67 完成 Windows 本地全量回归（Python 3.11：413 通过、29 跳过；3.12 注入宿主源码：422 通过、20 跳过）、Node 55 项、字节编译/JS 语法/`git diff --check` 与全仓敏感扫描，CI Ubuntu/Windows × Python 3.11/3.12 四组全绿；注入 AstrBot 4.29.4（`6133541`）与 4.30.0-beta.2（`6ee16ac`）runner/manager 源码的 52 项路由、fallback 和工具回归通过。真实官方 CLI 静默更新失权、容器卷/ACL/noexec、真实 Google 刷新或代理断流、真实 iframe 与生产部署未验收。
 
@@ -47,8 +47,8 @@ v0.9.6 发布前，PR #67 完成 Windows 本地全量回归（Python 3.11：413 
 发布提交为 `5a290e1`。
 
 - **CI 与离线回归**。审计专项五个 PR 的 CI 全绿，回归矩阵为 Ubuntu / Windows × Python 3.11 / 3.12、Node 22，另有固定 4.29.4 runner 门禁 8/8。Windows 11（Python 3.11 / 3.12）与 Linux（Python 3.13.5）全量离线回归规模为 Python 413–465 项、Node 55–79 项。注入 4.29.4（`6133541`）、4.30.0-beta.2（`6ee16ac`）和 4.30.0 正式版（`b6dfe22`）runner/manager 的定向回归通过。[发行记录](../CHANGELOG.md#01002026-12-02)、[CI 工作流](../.github/workflows/test.yml)
-- **4.30.0 staging 冒烟**。2026-12-02 在 `shanghai` 使用官方 4.30.0 镜像（Python 3.12.16）与生产数据副本，插件加载和 `host_compat` 安装成功，默认 `agy_acp` Provider 完成 `initialize` 和 `session/new` 检测（`passed`，官方 CLI 1.5.22，缓存 5 个模型），WebUI 和消息发送通过。[发行记录](../CHANGELOG.md#01002026-12-02)
-- **4.30.0 生产实机**。同日 `shanghai` 升级至官方 4.30.0 镜像（Python 3.12.16），部署插件 0.10.0，旧插件目录整包备份。插件加载、`host_compat` 安装、CLI 1.5.22 检测 `passed`，获 5 个模型。WebUI 和消息发送由维护者实机验收通过。[状态索引](plan-status.md#近期已实现及证据范围)、[兼容登记](compatibility.md#仍需关注的验证边界)
+- **4.30.0 staging 冒烟**。2026-12-02 在生产环境使用官方 4.30.0 镜像（Python 3.12.16）与生产数据副本，插件加载和 `host_compat` 安装成功，默认 `agy_acp` Provider 完成 `initialize` 和 `session/new` 检测（`passed`，官方 CLI 1.5.22，缓存 5 个模型），WebUI 和消息发送通过。[发行记录](../CHANGELOG.md#01002026-12-02)
+- **4.30.0 生产实机**。同日生产环境升级至官方 4.30.0 镜像（Python 3.12.16），部署插件 0.10.0，旧插件目录整包备份。插件加载、`host_compat` 安装、CLI 1.5.22 检测 `passed`，获 5 个模型。WebUI 和消息发送由维护者实机验收通过。[状态索引](plan-status.md#近期已实现及证据范围)、[兼容登记](compatibility.md#仍需关注的验证边界)
 - **未验证**。真实 iframe 完整交互矩阵、QQ 端到端工具链、Windows/macOS 实机、长期高并发与生产延迟。
 
 ## 全量离线回归
@@ -103,7 +103,7 @@ git diff --check
 - **审查与发布（2026-12-05）**。PR #87 经 Codex `gpt-6.2-sol/high` 独立审查并修复 5 项（1 中、4 低），审查修复提交为 `1fcb3b6`，合并提交为 `0d7d186`。发版提交 `9cfd907` 同步 `metadata.yaml`、`agy_provider/_version.py` 和 `CHANGELOG.md` 至 0.12.0，标签为 `v0.12.0`。[发行记录](../CHANGELOG.md#01202026-12-05)
 - **CI**。PR #87 的 `1fcb3b6` 在 Ubuntu/Windows × Python 3.11/3.12 矩阵、macOS 合成测试与 `--network=none` Docker 专项均通过。macOS 与断网容器专项使用合成 CLI 与 relay 夹具。[CI 工作流](../.github/workflows/test.yml)
 - **本地离线回归**。合并后 `python3 -W error::ResourceWarning -m unittest discover -s tests` 共 562 项，538 通过、24 跳过。`node --test tests/setup.test.mjs` 通过 96/96 项，`compileall`、`python tools/check_sensitive.py` 和 `git diff --check` 均通过。
-- **宿主 staging（2026-12-05，`shanghai`，AstrBot 4.30.0 / Python 3.12.16，`astrbot` 容器）**。容器内 staging 回归运行 562 项，结果为 OK，通过和跳过明细未记录。
+- **宿主 staging（2026-12-05，AstrBot 4.30.0 / Python 3.12.16，`astrbot` 容器）**。容器内 staging 回归运行 562 项，结果为 OK，通过和跳过明细未记录。
 - **生产实机（同日，同宿主）**。替换插件目录前将 0.11.1 备份至 `/opt/astrbot/backups/`。部署 0.12.0 后，插件加载、`host_compat` 安装和 `agy_acp` 注册均成功，`GET setup/status` 与 `GET monitor/quota` 均返回 200。webchat 验收客户端用自签 JWT 接入 `/api/v1/unified-chat/ws`，经 AstrBot 和官方 CLI 收到真实回复，单轮 TTFT 7.34 s、全程 8.52 s。
 - **未验证边界**。Windows/macOS 实机（Windows Job Object 与 `taskkill`、macOS 钥匙串）、企业认证代理与自签 CA、`--network=none` Docker 生产方式、生产 QQ 端到端工具链及长期高并发。真实 iframe 完整交互矩阵和生产延迟分布仍待验证。
 

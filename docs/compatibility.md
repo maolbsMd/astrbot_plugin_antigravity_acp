@@ -1,6 +1,6 @@
 # 兼容补丁登记与退役条件
 
-> 插件版本和宿主范围见 [metadata.yaml](../metadata.yaml)。AstrBot 4.30.0 已完成官方 runner/manager 源码契约核对、阶段性适配、staging 冒烟与生产实机验收（2026-12-02：`shanghai` 升级 4.30.0 官方镜像 + 插件 0.10.0，插件加载、host_compat、CLI 检测 `passed`、WebUI 与消息发送由维护者验收通过），宿主范围已放宽到 `>=4.29.4,<4.31`。真实 iframe 完整交互矩阵等其余边界见下。退役前固定宿主、CLI、模型、复现和基线 SHA，按[测试规范](testing.md)核验。
+> 插件版本和宿主范围见 [metadata.yaml](../metadata.yaml)。AstrBot 4.30.0 已完成官方 runner/manager 源码契约核对、阶段性适配、staging 冒烟与生产实机验收（2026-12-02：生产环境升级 4.30.0 官方镜像 + 插件 0.10.0，插件加载、host_compat、CLI 检测 `passed`、WebUI 与消息发送由维护者验收通过），宿主范围已放宽到 `>=4.29.4,<4.31`。真实 iframe 完整交互矩阵等其余边界见下。退役前固定宿主、CLI、模型、复现和基线 SHA，按[测试规范](testing.md)核验。
 
 ## 宿主/上游定点兼容
 
@@ -32,8 +32,8 @@
 ## 仍需关注的验证边界
 
 - **历史图片预算（#32）**：v0.8.0 历史媒体仅占位并保留指纹，当前附件执行媒体校验及预算；不能以跳过当前图片校验或损坏会话复用指纹作为后续修复。实机证据范围见[状态索引](plan-status.md)。
-- **4.30 其余实机边界**。正式版 `b6dfe22` 与 beta.2 `6ee16ac` 的 manager 文件相同；正式版 runner `step()` 优先读取 `LLMResponse.context_token_usage`，工具图片回填增加 `tool_result_index` 和 `_turn_continuation`。2026-12-02 已完成官方 4.30.0 镜像 staging 冒烟与 `shanghai` 生产升级实机验收（插件 0.10.0 加载、host_compat、CLI 检测与消息发送），宿主范围放宽到 `>=4.29.4,<4.31`。真实 iframe 完整交互矩阵、QQ 端到端工具链、长期高并发与生产延迟分布仍待对应实机证据。
-- **v0.12.0 子进程环境**。`shanghai` 的 Linux 生产容器通过真实 webchat 冒烟。Windows 矩阵与 macOS 合成测试覆盖环境映射。macOS 启动器可自行生成默认 CF 用户编码，测试核对插件传入的值。Windows 的 Job Object、`taskkill` 与 macOS 钥匙串仍待实机验收。见[v0.12.0 验收](testing.md#v0120-cli-子进程环境隔离验收)。
+- **4.30 其余实机边界**。正式版 `b6dfe22` 与 beta.2 `6ee16ac` 的 manager 文件相同；正式版 runner `step()` 优先读取 `LLMResponse.context_token_usage`，工具图片回填增加 `tool_result_index` 和 `_turn_continuation`。2026-12-02 已完成官方 4.30.0 镜像 staging 冒烟与生产升级实机验收（插件 0.10.0 加载、host_compat、CLI 检测与消息发送），宿主范围放宽到 `>=4.29.4,<4.31`。真实 iframe 完整交互矩阵、QQ 端到端工具链、长期高并发与生产延迟分布仍待对应实机证据。
+- **v0.12.0 子进程环境**。Linux 生产容器通过真实 webchat 冒烟。Windows 矩阵与 macOS 合成测试覆盖环境映射。macOS 启动器可自行生成默认 CF 用户编码，测试核对插件传入的值。Windows 的 Job Object、`taskkill` 与 macOS 钥匙串仍待实机验收。见[v0.12.0 验收](testing.md#v0120-cli-子进程环境隔离验收)。
 - 新版可能让旧补丁不再触发；应先用诊断或测试记录命中率与真实模板，再逐项退役，不要一次性全删。
 
 见[无工具收尾与超时恢复](architecture.md#无工具收尾与超时恢复)和[故障定位索引](troubleshooting.md#故障定位索引)。
